@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ba Lắm — Nhật Ký Hành Trình</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --amber:     #C8892A;
+      --amber-lt:  #E8A93A;
+      --char:      #1A1410;
+      --smoke:     #2C2318;
+      --ash:       #3D3025;
+      --cream:     #F5ECD7;
+      --cream-dk:  #EAD9BC;
+      --text:      #1A1410;
+      --muted:     #7A6A52;
+      --done:      #4E7C59;
+      --radius:    8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--char);
+      color: var(--cream);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--char) 0%, var(--smoke) 100%);
+      border-bottom: 1px solid var(--ash);
+      padding: 16px 20px;
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: var(--amber);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .logo-text { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--amber); }
+    .logo-sub  { font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+    .header-date { font-size: 13px; color: var(--muted); text-align: right; }
+    .header-date strong { color: var(--cream); display: block; font-size: 15px; }
+
+    /* ── NAV TABS ── */
+    .tabs {
+      display: flex; gap: 0;
+      background: var(--smoke);
+      border-bottom: 1px solid var(--ash);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      padding: 12px 20px;
+      font-size: 13px; font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all .2s;
+      background: none; border-top: none; border-left: none; border-right: none;
+    }
+    .tab:hover  { color: var(--cream-dk); }
+    .tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+    /* ── MAIN ── */
+    main { max-width: 680px; margin: 0 auto; padding: 20px 16px 80px; }
+
+    /* ── PROGRESS RING ── */
+    .progress-card {
+      background: var(--smoke);
+      border: 1px solid var(--ash);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 20px;
+    }
+    .ring-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg   { fill: none; stroke: var(--ash); stroke-width: 6; }
+    .ring-fill { fill: none; stroke: var(--amber); stroke-width: 6; stroke-linecap: round;
+                 transition: stroke-dashoffset .5s ease; }
+    .ring-pct  {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 700; color: var(--amber);
+    }
+    .progress-info h2 { font-family: 'Playfair Display', serif; font-size: 18px; margin-bottom: 4px; }
+    .progress-info p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .progress-count   { font-size: 13px; color: var(--cream-dk); margin-top: 6px; }
+    .progress-count span { color: var(--amber); font-weight: 600; }
+
+    /* ── SECTION ── */
+    .section { margin-bottom: 24px; }
+    .section-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .section-icon {
+      width: 28px; height: 28px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; flex-shrink: 0;
+    }
+    .icon-daily   { background: rgba(200,137,42,.18); }
+    .icon-weekly  { background: rgba(78,124,89,.18); }
+    .icon-monthly { background: rgba(122,106,82,.18); }
+    .icon-log     { background: rgba(200,137,42,.12); }
+    .section-title { font-size: 15px; font-weight: 600; color: var(--cream); }
+    .section-sub   { font-size: 12px; color: var(--muted); }
+
+    /* ── CHECKLIST ITEM ── */
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      background: var(--smoke);
+      border: 1px solid var(--ash);
+      border-radius: var(--radius);
+      padding: 14px 14px;
+      display: flex; align-items: flex-start; gap: 12px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .check-item:hover { border-color: var(--amber); }
+    .check-item.done  {
+      background: rgba(78,124,89,.08);
+      border-color: rgba(78,124,89,.3);
+    }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 5px;
+      border: 2px solid var(--ash);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+      transition: all .2s;
+    }
+    .check-item.done .check-box {
+      background: var(--done); border-color: var(--done);
+    }
+    .check-box svg { opacity: 0; transition: opacity .2s; }
+    .check-item.done .check-box svg { opacity: 1; }
+    .check-label { font-size: 14px; line-height: 1.5; color: var(--cream-dk); }
+    .check-item.done .check-label { color: var(--muted); text-decoration: line-through; }
+    .check-tag {
+      font-size: 10px; font-weight: 600; letter-spacing: .5px;
+      padding: 2px 6px; border-radius: 4px;
+      background: rgba(200,137,42,.15); color: var(--amber);
+      margin-left: auto; flex-shrink: 0; margin-top: 2px;
+    }
+
+    /* ── LOG ENTRY ── */
+    .log-card {
+      background: var(--smoke);
+      border: 1px solid var(--ash);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .log-card label {
+      display: block; font-size: 11px; font-weight: 600;
+      color: var(--amber); letter-spacing: .6px; text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .log-card input,
+    .log-card textarea {
+      width: 100%;
+      background: var(--ash);
+      border: 1px solid #4A3D2A;
+      border-radius: 6px;
+      color: var(--cream);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      resize: none;
+      transition: border-color .15s;
+    }
+    .log-card input:focus,
+    .log-card textarea:focus { border-color: var(--amber); }
+    .log-card input::placeholder,
+    .log-card textarea::placeholder { color: var(--muted); }
+    .log-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all .2s;
+    }
+    .btn-primary {
+      background: var(--amber); color: var(--char);
+      width: 100%;
+    }
+    .btn-primary:hover { background: var(--amber-lt); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--ash);
+      color: var(--muted);
+      font-size: 13px; padding: 8px 16px;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* ── HISTORY ── */
+    .history-item {
+      background: var(--smoke);
+      border: 1px solid var(--ash);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 8px;
+    }
+    .history-date { font-size: 12px; color: var(--amber); font-weight: 600; margin-bottom: 6px; }
+    .history-stat { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+    .history-stat span { color: var(--cream); }
+    .history-note { font-size: 13px; color: var(--cream-dk); margin-top: 8px; line-height: 1.5; border-top: 1px solid var(--ash); padding-top: 8px; }
+
+    /* ── PHASE BADGE ── */
+    .phase-banner {
+      background: linear-gradient(135deg, rgba(200,137,42,.15), rgba(200,137,42,.05));
+      border: 1px solid rgba(200,137,42,.3);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .phase-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--amber); flex-shrink: 0;
+      box-shadow: 0 0 8px var(--amber);
+    }
+    .phase-text { font-size: 13px; color: var(--cream-dk); line-height: 1.4; }
+    .phase-text strong { color: var(--amber); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--done); color: #fff;
+      padding: 12px 20px; border-radius: 8px;
+      font-size: 14px; font-weight: 500;
+      transition: transform .3s ease;
+      z-index: 999; pointer-events: none;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── LOGIN ── */
+    .login-screen {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      background: var(--char);
+    }
+    .login-card {
+      background: var(--smoke);
+      border: 1px solid var(--ash);
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%; max-width: 360px;
+      text-align: center;
+    }
+    .login-logo { font-family: 'Playfair Display', serif; font-size: 36px; color: var(--amber); margin-bottom: 4px; }
+    .login-sub  { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+    .login-btn {
+      width: 100%; padding: 14px;
+      background: var(--amber); color: var(--char);
+      border: none; border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .login-btn:hover { background: var(--amber-lt); }
+    .login-note { font-size: 12px; color: var(--muted); margin-top: 16px; }
+
+    .hidden { display: none !important; }
+
+    /* ── EMPTY STATE ── */
+    .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+    .empty-icon { font-size: 32px; margin-bottom: 12px; }
+
+    @media (max-width: 400px) {
+      .log-row { grid-template-columns: 1fr; }
+      .progress-card { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">🔥 Ba Lắm</div>
+    <div class="login-sub">Nhật ký hành trình xây dựng thương hiệu</div>
+    <button class="login-btn" id="loginBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+      </svg>
+      Đăng nhập bằng Google
+    </button>
+    <p class="login-note">Dữ liệu được lưu riêng tư trên tài khoản của bạn</p>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div id="appScreen" class="hidden">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🔥</div>
+      <div>
+        <div class="logo-text">Ba Lắm</div>
+        <div class="logo-sub">NHẬT KÝ HÀNH TRÌNH</div>
+      </div>
+    </div>
+    <div class="header-date">
+      <strong id="todayLabel">--</strong>
+      <span id="userEmail" style="font-size:11px;"></span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="daily">📋 Hôm nay</button>
+    <button class="tab" data-tab="weekly">📅 Tuần này</button>
+    <button class="tab" data-tab="monthly">🗓 Tháng này</button>
+    <button class="tab" data-tab="log">📝 Ghi chép</button>
+    <button class="tab" data-tab="history">📊 Lịch sử</button>
+  </div>
+
+  <main>
+
+    <!-- ── DAILY TAB ── -->
+    <div id="tab-daily">
+      <div class="phase-banner">
+        <div class="phase-dot"></div>
+        <div class="phase-text"><strong id="currentPhase">Giai đoạn 1</strong> — <span id="phaseDesc">Xây nền tảng & Ra điểm bán đầu tiên</span></div>
+      </div>
+
+      <div class="progress-card">
+        <div class="ring-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="34"
+              stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="ring-pct" id="ringPct">0%</div>
+        </div>
+        <div class="progress-info">
+          <h2>Tiến độ hôm nay</h2>
+          <p>Hoàn thành checklist mỗi ngày — tích lũy tạo nên thương hiệu.</p>
+          <div class="progress-count"><span id="doneCount">0</span> / <span id="totalCount">0</span> việc đã xong</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon icon-daily">🌅</div>
+          <div>
+            <div class="section-title">Buổi sáng — Nội dung</div>
+            <div class="section-sub">15 phút · Xuất hiện đều đặn mỗi ngày</div>
+          </div>
+        </div>
+        <div class="checklist" id="morning-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon icon-daily">🌙</div>
+          <div>
+            <div class="section-title">Buổi tối — Ghi chép</div>
+            <div class="section-sub">10 phút · Không bỏ qua dù mệt</div>
+          </div>
+        </div>
+        <div class="checklist" id="evening-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon icon-daily">⚙️</div>
+          <div>
+            <div class="section-title">Quy tắc tuyệt đối</div>
+            <div class="section-sub">Không bao giờ vi phạm</div>
+          </div>
+        </div>
+        <div class="checklist" id="rules-list"></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveDaily" style="margin-top:8px;">
+        💾 Lưu tiến độ hôm nay
+      </button>
+    </div>
+
+    <!-- ── WEEKLY TAB ── -->
+    <div id="tab-weekly" class="hidden">
+      <div class="progress-card">
+        <div class="ring-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle class="ring-bg" cx="40" cy="40" r="34"/>
+            <circle class="ring-fill" id="weekRingFill" cx="40" cy="40" r="34"
+              stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+          </svg>
+          <div class="ring-pct" id="weekRingPct">0%</div>
+        </div>
+        <div class="progress-info">
+          <h2>Tuần này</h2>
+          <p>Việc tuần reset mỗi thứ Hai. Hoàn thành trước Chủ Nhật.</p>
+          <div class="progress-count"><span id="weekDone">0</span> / <span id="weekTotal">0</span> việc đã xong</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon icon-weekly">🛠</div>
+          <div>
+            <div class="section-title">Việc làm tuần này</div>
+            <div class="section-sub">Theo giai đoạn hiện tại</div>
+          </div>
+        </div>
+        <div class="checklist" id="weekly-list"></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveWeekly" style="margin-top:8px;">
+        💾 Lưu tiến độ tuần
+      </button>
+    </div>
+
+    <!-- ── MONTHLY TAB ── -->
+    <div id="tab-monthly" class="hidden">
+      <div class="section">
+        <div class="section-header">
+          <div class="section-icon icon-monthly">📊</div>
+          <div>
+            <div class="section-title">Việc làm tháng này</div>
+            <div class="section-sub">Đánh giá và điều chỉnh lộ trình</div>
+          </div>
+        </div>
+        <div class="checklist" id="monthly-list"></div>
+      </div>
+
+      <button class="btn btn-primary" id="saveMonthly" style="margin-top:8px;">
+        💾 Lưu tiến độ tháng
+      </button>
+    </div>
+
+    <!-- ── LOG TAB ── -->
+    <div id="tab-log" class="hidden">
+      <div class="phase-banner">
+        <div class="phase-dot"></div>
+        <div class="phase-text">Ghi chép mỗi buổi bán. <strong>Không bỏ qua dù chỉ một lần.</strong> Đây là tài sản tích lũy của Ba Lắm.</div>
+      </div>
+
+      <div class="log-card">
+        <label>📅 NGÀY GHI</label>
+        <input type="date" id="logDate" />
+      </div>
+
+      <div class="log-card">
+        <label>🐔 KẾT QUẢ BÁN HÀNG</label>
+        <div class="log-row">
+          <div>
+            <label style="font-size:12px;color:var(--muted);margin-bottom:4px;">Số con / kg bán được</label>
+            <input type="number" id="logQty" placeholder="0" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);margin-bottom:4px;">Doanh thu (VNĐ)</label>
+            <input type="number" id="logRevenue" placeholder="0" />
+          </div>
+        </div>
+        <div class="log-row" style="margin-top:10px;">
+          <div>
+            <label style="font-size:12px;color:var(--muted);margin-bottom:4px;">Chi phí nguyên liệu</label>
+            <input type="number" id="logCost" placeholder="0" />
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);margin-bottom:4px;">Lãi thực tế</label>
+            <input type="number" id="logProfit" placeholder="Tự tính" readonly style="opacity:.6;" />
+          </div>
+        </div>
+      </div>
+
+      <div class="log-card">
+        <label>💬 PHẢN HỒI KHÁCH ĐÁNG NHỚ</label>
+        <textarea id="logFeedback" rows="3" placeholder="Khách nói gì? Điều gì họ thích / chưa thích?"></textarea>
+      </div>
+
+      <div class="log-card">
+        <label>✅ MỘT ĐIỀU LÀM TỐT HÔM NAY</label>
+        <textarea id="logGood" rows="2" placeholder="Điều gì diễn ra tốt hơn lần trước?"></textarea>
+      </div>
+
+      <div class="log-card">
+        <label>⚠️ MỘT ĐIỀU CẦN CẢI THIỆN</label>
+        <textarea id="logBad" rows="2" placeholder="Điều gì vẫn chưa ổn định? Sẽ xử lý thế nào?"></textarea>
+      </div>
+
+      <div class="log-card">
+        <label>🎯 VIỆC QUAN TRỌNG NHẤT NGÀY MAI</label>
+        <textarea id="logTomorrow" rows="2" placeholder="Chỉ một việc. Việc quan trọng nhất."></textarea>
+      </div>
+
+      <button class="btn btn-primary" id="saveLog">
+        💾 Lưu nhật ký hôm nay
+      </button>
+    </div>
+
+    <!-- ── HISTORY TAB ── -->
+    <div id="tab-history" class="hidden">
+      <div id="historyList">
+        <div class="empty">
+          <div class="empty-icon">📖</div>
+          Chưa có nhật ký nào.<br/>Bắt đầu ghi chép sau buổi bán đầu tiên.
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Đã lưu</div>
+
+<!-- Firebase SDKs -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, get, push, query, orderByKey, limitToLast }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ══════════════════════════════════════════
+//  🔧 ĐIỀN FIREBASE CONFIG CỦA BẠN VÀO ĐÂY
+// ══════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyDAR8Ex3feAghYoiQOORdIVTj_OQjLbSG0",
+  authDomain: "checklistbalam.firebaseapp.com",
+  databaseURL: "https://checklistbalam-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "checklistbalam",
+  storageBucket: "checklistbalam.firebasestorage.app",
+  messagingSenderId: "1074267092518",
+  appId: "1:1074267092518:web:3c1971b6118fc7103218e7",
+  measurementId: "G-ZRNKTVQX6N"
+};
+// ══════════════════════════════════════════
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getDatabase(app);
+
+// ── DATA ────────────────────────────────
+const MORNING_TASKS = [
+  "Đăng 1 nội dung lên Zalo OA hoặc TikTok (ảnh/video lò, nguyên liệu, tiến độ)",
+  "Trả lời tin nhắn Zalo khách hàng trong vòng 30 phút",
+  "Đăng story ngắn về hôm nay của Ba Lắm (không cần dài, không cần đẹp)",
+];
+const EVENING_TASKS = [
+  "Ghi vào sổ: hôm nay làm được gì liên quan đến Ba Lắm",
+  "Ghi vào sổ: gặp vấn đề gì, giải quyết thế nào",
+  "Ghi vào sổ: ngày mai cần làm gì đầu tiên",
+  "Chụp ảnh lưu trữ nếu hôm nay có nướng thử hoặc bán hàng",
+];
+const RULES_TASKS = [
+  "Không bán sản phẩm chưa đạt tiêu chuẩn vì sợ thiếu hàng",
+  "Hong khô gà đủ 4–6 tiếng — không rút ngắn vì vội",
+  "Làm nóng lò đạt nhiệt ổn định trước khi gà vào",
+  "Không bỏ đăng nội dung quá 3 ngày liên tiếp",
+];
+
+const WEEKLY_PHASE = {
+  1: [
+    "Lập Zalo OA tên Ba Lắm, đăng ảnh lò đang làm",
+    "Lập TikTok Ba Lắm, quay video đầu tiên về lò",
+    "Nhắn tin mời 20 người quen thử miễn phí khi lò xong",
+    "Khảo sát thực địa Quách Điêu — Phan Văn Hớn: ai bán gì, giá nào",
+    "Làm thử mẻ sốt ướp và sốt quét, ghi lại tỷ lệ thực tế",
+    "Thực hành bơm hơi + chần nước sôi ít nhất 3 con gà thử",
+    "Ghi lại thời gian thực tế từng bước: nhóm lò, ướp, hong khô",
+    "Đăng thông báo ngày mở bán trên Zalo OA và TikTok",
+  ],
+  2: [
+    "Tổng kết doanh thu tuần, so sánh với tuần trước",
+    "Xem lại bài đã đăng: bài nào được tương tác nhiều nhất, tại sao",
+    "Viết hoặc cập nhật SOP một công đoạn (mỗi tuần một bước)",
+    "Liên hệ 2 khách tiềm năng cho gói đặt hàng định kỳ",
+    "Nhắn tin cảm ơn 3–5 khách đã mua trong tuần qua",
+    "Kiểm tra tồn kho nguyên liệu thảo mộc, đặt hàng trước khi hết",
+    "Thử nghiệm 1 cải tiến nhỏ: công thức, đóng gói, hoặc giờ bán",
+  ],
+  3: [
+    "Phân tích đơn hàng: khách nào đặt thường xuyên, món nào bán chạy",
+    "Cập nhật và hoàn thiện tài liệu SOP",
+    "Lên nội dung cho tuần tiếp theo (không đăng ngẫu hứng)",
+    "Xem xét phản hồi khách online, điều chỉnh nếu cần",
+    "Đánh giá khả năng mở thêm ngày bán trong tuần",
+  ],
+};
+
+const MONTHLY_TASKS = [
+  "Tổng kết chi phí thực tế đã bỏ ra cho Ba Lắm tháng này",
+  "Tính lãi ròng thực tế: doanh thu − nguyên liệu − mặt bằng − vận hành",
+  "So sánh với tháng trước: tăng hay giảm, lý do gì",
+  "Chụp ảnh gà tháng này so với tháng đầu tiên — chất lượng có cải thiện không",
+  "Liên hệ lại 5–10 khách đã mua, hỏi thăm và hỏi có muốn đặt thêm không",
+  "Đánh giá SOP: công đoạn nào vẫn dựa vào cảm tính, công đoạn nào đã chuẩn hóa",
+  "Đặt mục tiêu cụ thể cho tháng tiếp theo (số con, doanh thu mục tiêu)",
+  "Đánh giá kênh online: Zalo OA tăng bao nhiêu người, TikTok video nào hiệu quả nhất",
+];
+
+// ── UTILS ────────────────────────────────
+function todayKey() {
+  return new Date().toISOString().slice(0,10);
+}
+function weekKey() {
+  const d = new Date(); const day = d.getDay() || 7;
+  d.setDate(d.getDate() - day + 1);
+  return 'week-' + d.toISOString().slice(0,10);
+}
+function monthKey() {
+  return 'month-' + new Date().toISOString().slice(0,7);
+}
+function fmtMoney(n) {
+  return parseInt(n||0).toLocaleString('vi-VN') + ' đ';
+}
+function showToast(msg='✓ Đã lưu') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+function getPhase() {
+  const start = new Date('2025-01-01'); // Điều chỉnh ngày bắt đầu
+  const now   = new Date();
+  const months = (now - start) / (1000*60*60*24*30);
+  if (months < 2)  return {n:1, label:'Giai đoạn 1', desc:'Xây nền tảng · Ra điểm bán đầu tiên'};
+  if (months < 6)  return {n:1, label:'Giai đoạn 1', desc:'Ổn định chất lượng · Xây khách quen'};
+  if (months < 12) return {n:2, label:'Giai đoạn 2', desc:'Bán hằng ngày · Chuẩn hóa quy trình'};
+  return              {n:3, label:'Giai đoạn 3', desc:'Kênh online đều đặn · Chuẩn bị điểm 2'};
+}
+
+// ── RENDER CHECKLIST ─────────────────────
+function renderChecklist(containerId, tasks, savedState, prefix) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = '';
+  tasks.forEach((task, i) => {
+    const key  = prefix + i;
+    const done = savedState[key] || false;
+    const item = document.createElement('div');
+    item.className = 'check-item' + (done ? ' done' : '');
+    item.dataset.key = key;
+    item.innerHTML = `
+      <div class="check-box">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M2 6l3 3 5-5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="check-label">${task}</div>`;
+    item.addEventListener('click', () => {
+      item.classList.toggle('done');
+      savedState[key] = item.classList.contains('done');
+      updateProgress();
+    });
+    el.appendChild(item);
+  });
+}
+
+// ── PROGRESS ─────────────────────────────
+let dailyState = {}, weeklyState = {}, monthlyState = {};
+
+function updateProgress() {
+  // Daily
+  const allKeys = Object.keys({
+    ...Object.fromEntries(MORNING_TASKS.map((_,i)=>['d-m'+i,false])),
+    ...Object.fromEntries(EVENING_TASKS.map((_,i)=>['d-e'+i,false])),
+    ...Object.fromEntries(RULES_TASKS.map((_,i)=>['d-r'+i,false])),
+  });
+  const total = MORNING_TASKS.length + EVENING_TASKS.length + RULES_TASKS.length;
+  const done  = Object.values(dailyState).filter(Boolean).length;
+  const pct   = total ? Math.round(done/total*100) : 0;
+  const circ  = 213.6;
+  document.getElementById('ringFill').style.strokeDashoffset = circ - circ*pct/100;
+  document.getElementById('ringPct').textContent  = pct + '%';
+  document.getElementById('doneCount').textContent = done;
+  document.getElementById('totalCount').textContent = total;
+
+  // Weekly
+  const ph = getPhase();
+  const wtasks = WEEKLY_PHASE[ph.n] || WEEKLY_PHASE[1];
+  const wTotal = wtasks.length;
+  const wDone  = Object.values(weeklyState).filter(Boolean).length;
+  const wPct   = wTotal ? Math.round(wDone/wTotal*100) : 0;
+  document.getElementById('weekRingFill').style.strokeDashoffset = circ - circ*wPct/100;
+  document.getElementById('weekRingPct').textContent = wPct + '%';
+  document.getElementById('weekDone').textContent  = wDone;
+  document.getElementById('weekTotal').textContent = wTotal;
+}
+
+// ── TABS ─────────────────────────────────
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('main > div').forEach(d => d.classList.add('hidden'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
+// ── AUTO-CALC PROFIT ──────────────────────
+document.getElementById('logRevenue').addEventListener('input', calcProfit);
+document.getElementById('logCost').addEventListener('input', calcProfit);
+function calcProfit() {
+  const r = parseInt(document.getElementById('logRevenue').value) || 0;
+  const c = parseInt(document.getElementById('logCost').value) || 0;
+  document.getElementById('logProfit').value = (r - c) || '';
+}
+
+// ── AUTH ──────────────────────────────────
+let currentUser = null;
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const provider = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, provider); }
+  catch(e) { console.error(e); }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('appScreen').classList.remove('hidden');
+    document.getElementById('userEmail').textContent = user.email;
+    await loadAll();
+  } else {
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('appScreen').classList.add('hidden');
+  }
+});
+
+// ── FIREBASE LOAD / SAVE ──────────────────
+async function loadAll() {
+  const uid = currentUser.uid;
+  const ph  = getPhase();
+
+  // Header date
+  const d = new Date();
+  document.getElementById('todayLabel').textContent =
+    d.toLocaleDateString('vi-VN', {weekday:'long', day:'numeric', month:'long'});
+  document.getElementById('currentPhase').textContent = ph.label;
+  document.getElementById('phaseDesc').textContent    = ph.desc;
+  document.getElementById('logDate').value            = todayKey();
+
+  // Load daily
+  const dsn = await get(ref(db, `users/${uid}/daily/${todayKey()}`));
+  dailyState = dsn.exists() ? (dsn.val().checks || {}) : {};
+
+  // Load weekly
+  const wsn = await get(ref(db, `users/${uid}/weekly/${weekKey()}`));
+  weeklyState = wsn.exists() ? (wsn.val().checks || {}) : {};
+
+  // Load monthly
+  const msn = await get(ref(db, `users/${uid}/monthly/${monthKey()}`));
+  monthlyState = msn.exists() ? (msn.val().checks || {}) : {};
+
+  // Render
+  renderChecklist('morning-list', MORNING_TASKS, dailyState, 'd-m');
+  renderChecklist('evening-list', EVENING_TASKS, dailyState, 'd-e');
+  renderChecklist('rules-list',   RULES_TASKS,   dailyState, 'd-r');
+  renderChecklist('weekly-list',  WEEKLY_PHASE[ph.n] || WEEKLY_PHASE[1], weeklyState, 'w-');
+  renderChecklist('monthly-list', MONTHLY_TASKS, monthlyState, 'm-');
+  updateProgress();
+  loadHistory();
+}
+
+document.getElementById('saveDaily').addEventListener('click', async () => {
+  await set(ref(db, `users/${currentUser.uid}/daily/${todayKey()}`), {
+    checks: dailyState, updatedAt: Date.now()
+  });
+  showToast('✓ Đã lưu tiến độ hôm nay');
+});
+
+document.getElementById('saveWeekly').addEventListener('click', async () => {
+  await set(ref(db, `users/${currentUser.uid}/weekly/${weekKey()}`), {
+    checks: weeklyState, updatedAt: Date.now()
+  });
+  showToast('✓ Đã lưu tiến độ tuần');
+});
+
+document.getElementById('saveMonthly').addEventListener('click', async () => {
+  await set(ref(db, `users/${currentUser.uid}/monthly/${monthKey()}`), {
+    checks: monthlyState, updatedAt: Date.now()
+  });
+  showToast('✓ Đã lưu tiến độ tháng');
+});
+
+document.getElementById('saveLog').addEventListener('click', async () => {
+  const logDate = document.getElementById('logDate').value;
+  const entry = {
+    date:     logDate,
+    qty:      document.getElementById('logQty').value      || '0',
+    revenue:  document.getElementById('logRevenue').value  || '0',
+    cost:     document.getElementById('logCost').value     || '0',
+    profit:   document.getElementById('logProfit').value   || '0',
+    feedback: document.getElementById('logFeedback').value || '',
+    good:     document.getElementById('logGood').value     || '',
+    bad:      document.getElementById('logBad').value      || '',
+    tomorrow: document.getElementById('logTomorrow').value || '',
+    savedAt:  Date.now(),
+  };
+  await set(ref(db, `users/${currentUser.uid}/logs/${logDate}`), entry);
+  showToast('✓ Đã lưu nhật ký');
+  loadHistory();
+});
+
+async function loadHistory() {
+  const uid = currentUser.uid;
+  const snap = await get(query(
+    ref(db, `users/${uid}/logs`), orderByKey(), limitToLast(20)
+  ));
+  const el = document.getElementById('historyList');
+  if (!snap.exists()) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📖</div>Chưa có nhật ký nào.<br/>Bắt đầu ghi chép sau buổi bán đầu tiên.</div>`;
+    return;
+  }
+  const entries = [];
+  snap.forEach(child => entries.unshift(child.val()));
+  el.innerHTML = entries.map(e => `
+    <div class="history-item">
+      <div class="history-date">📅 ${e.date}</div>
+      <div class="history-stat">🐔 Bán được: <span>${e.qty} con/kg</span></div>
+      <div class="history-stat">💰 Doanh thu: <span>${fmtMoney(e.revenue)}</span>
+        &nbsp;·&nbsp; Chi phí: <span>${fmtMoney(e.cost)}</span>
+        &nbsp;·&nbsp; Lãi: <span style="color:${parseInt(e.profit)>=0?'#4E7C59':'#c0392b'}">${fmtMoney(e.profit)}</span>
+      </div>
+      ${e.feedback ? `<div class="history-note">💬 ${e.feedback}</div>` : ''}
+      ${e.good     ? `<div class="history-note">✅ ${e.good}</div>` : ''}
+      ${e.bad      ? `<div class="history-note">⚠️ ${e.bad}</div>` : ''}
+      ${e.tomorrow ? `<div class="history-note">🎯 Ngày mai: ${e.tomorrow}</div>` : ''}
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
